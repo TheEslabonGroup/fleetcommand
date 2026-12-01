@@ -22,7 +22,7 @@
 import { marketIntel, formatMarket, marketRows } from './_lib/market.js';
 import { domainCheck, formatDomains, domainRows } from './_lib/domains.js';
 
-const MODEL = 'claude-sonnet-5';
+const MODEL = 'claude-sonnet-5-5';
 
 const AGENTS = {
   scout: {
