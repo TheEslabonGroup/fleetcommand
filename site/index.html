@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
 <title>On Your Go, the agentic ops command center</title>
 <meta name="description" content="An agentic operations command center. A crew of AI agents does the work; a human approval gate holds the trigger.">
 <link rel="canonical" href="https://fleetcommand-2u0.pages.dev/">
@@ -99,7 +100,9 @@ html,body{height:100%}
 body{
   background:var(--bg); color:var(--ink); font-family:var(--body);
   height:100vh; overflow:hidden; display:flex; flex-direction:column;
-  font-size:clamp(12px,1.05vw,15px);
+  /* 14px floor (was 12): at 390 the old floor put role labels at 9.6px and
+     chips at 8.6px. Every label below also carries a 12px max() floor. */
+  font-size:clamp(14px,1.05vw,15px);
 }
 /* One soft radial behind the stage so the page is not a grid of flat
    rectangles. Fixed, non-interactive, costs nothing and never animates. */
@@ -112,16 +115,16 @@ body::before{
 header,main,footer{position:relative; z-index:2}
 header{
   display:flex; align-items:center; gap:1rem;
-  padding:.7rem 1.2rem; border-bottom:1px solid var(--line); background:var(--charcoal);
+  padding:.45rem 1.2rem; border-bottom:1px solid var(--line); background:var(--charcoal);
 }
 /* The display moment. Real scale and tight tracking here so everything else can
    stay quiet; contrast is what makes a page look decided rather than themed. */
 .mark{font-family:var(--disp); font-weight:700; font-size:1.62em; letter-spacing:-.005em; line-height:1}
 .mark b{color:var(--indigo)}
-.sub{color:var(--muted); font-size:.85em}
+.sub{color:var(--muted); font-size:max(12px,.78em); text-transform:uppercase; letter-spacing:.08em; margin-top:.3em}
 .spacer{flex:1}
 .chip{
-  font-size:.72em; letter-spacing:.12em; padding:.28em .7em; border-radius:999px;
+  font-size:max(12px,.72em); letter-spacing:.12em; padding:.28em .7em; border-radius:999px;
   border:1px solid var(--line); color:var(--muted); text-transform:uppercase;
 }
 .chip.live{border-color:var(--teal); color:var(--teal)}
@@ -130,12 +133,19 @@ header{
 .chip.replay,.chip.sample{border-color:var(--line); color:var(--stone)}
 .chip[hidden]{display:none}
 button.run{
-  font-family:var(--disp); font-weight:600; font-size:.95em; letter-spacing:.04em;
-  background:var(--indigo); color:#fff; border:0; border-radius:.55em;
-  padding:.55em 1.3em; cursor:pointer; transition:background .15s;
+  font-family:var(--disp); font-weight:600; font-size:max(12px,.86em); letter-spacing:.12em;
+  text-transform:uppercase; min-height:44px; white-space:nowrap;
+  background:var(--indigo); color:#fff; border:1px solid var(--indigo); border-radius:.55em;
+  padding:.55em 1.3em; cursor:pointer; transition:background .15s, color .15s, border-color .15s;
 }
 button.run:hover{background:var(--indigo-d)}
-button.run:disabled{background:var(--faint); cursor:default}
+button.run:disabled{background:var(--faint); border-color:var(--faint); cursor:default}
+/* Before the first run the big RUN THE MISSION in the console is the one
+   primary action, so the header copy of it steps down to a quiet outline. */
+body.fresh header button.run{background:transparent; color:var(--indigo-soft); border-color:var(--line)}
+body.fresh header button.run:hover{border-color:var(--indigo); color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--indigo-soft); outline-offset:3px}
+.mark a{display:inline-block; line-height:44px; min-height:44px}
 main{
   flex:1; display:grid; min-height:0;
   grid-template-columns:1fr 2.1fr 1.15fr; gap:.8rem; padding:.8rem 1.2rem;
@@ -174,7 +184,7 @@ header{background:rgba(13,17,25,.72);
   header{background:var(--charcoal)}
 }
 .panel h2{
-  font-family:var(--disp); font-size:.78em; font-weight:600; letter-spacing:.16em;
+  font-family:var(--disp); font-size:max(12px,.78em); font-weight:600; letter-spacing:.16em;
   text-transform:uppercase; color:var(--stone); margin-bottom:.7em;
 }
 .agent{
@@ -192,7 +202,7 @@ header{background:rgba(13,17,25,.72);
 .agent.holding .dot{background:var(--amber); animation:pulse 1.4s infinite}
 @keyframes pulse{50%{opacity:.35}}
 .agent .aname{font-family:var(--disp); font-weight:600; letter-spacing:.08em}
-.agent .arole{color:var(--muted); font-size:.8em}
+.agent .arole{color:var(--muted); font-size:max(12px,.74em); text-transform:uppercase; letter-spacing:.08em}
 .agent .abody{min-width:0}
 /* LIVE TELEMETRY, NOT DECORATION. Every value on this line is measured on the
    client as the step actually runs: real elapsed milliseconds, the real
@@ -203,25 +213,85 @@ header{background:rgba(13,17,25,.72);
    something is animating at you. */
 .agent .ameta{
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  font-size:.68em; letter-spacing:.02em; color:var(--faint);
+  font-size:max(12px,.68em); letter-spacing:.02em; color:var(--stone);
   margin-top:.15em; min-height:1.1em; white-space:nowrap;
   overflow:hidden; text-overflow:ellipsis;
 }
 .agent.working .ameta{color:var(--indigo-soft)}
 .agent.done .ameta{color:var(--stone)}
 .agent.holding .ameta{color:var(--amber)}
-.agent .astate{margin-left:auto; font-size:.72em; letter-spacing:.1em; color:var(--stone); text-transform:uppercase}
+.agent .astate{margin-left:auto; font-size:max(12px,.72em); letter-spacing:.1em; color:var(--stone); text-transform:uppercase}
+#console:focus{outline:none}
 #console{flex:1; overflow-y:auto; font-size:.92em; line-height:1.55; scrollbar-width:thin}
 #console .entry{margin-bottom:1em}
 #console .tag{
-  font-family:var(--disp); font-weight:600; font-size:.8em; letter-spacing:.12em;
+  font-family:var(--disp); font-weight:600; font-size:max(12px,.8em); letter-spacing:.12em;
   color:var(--indigo-soft); margin-bottom:.25em; display:flex; gap:.6em; align-items:baseline;
 }
-#console .tag .mode{font-size:.85em; color:var(--stone); letter-spacing:.08em}
+#console .tag .mode{font-size:max(12px,.85em); text-transform:uppercase; color:var(--stone); letter-spacing:.08em}
 #console .tag .mode.live{color:var(--teal)}
 #console .body{color:var(--cream); white-space:pre-wrap}
 #console .sys{color:var(--stone); font-style:italic}
 .target p{color:var(--muted); font-size:.86em; line-height:1.5}
+/* ---- THE BRIEFING -----------------------------------------------------
+   The console used to open as a large empty panel with four italic lines in
+   its top corner, and the only action was a small button in the header. A
+   first time visitor read "empty dark panels and tiny text" and did not know
+   what this was or what to press. The console now opens on a briefing that
+   answers both in one look: what the crew does, that a person holds the
+   release, the five steps in order, and one big RUN THE MISSION. It leaves the
+   moment a mission starts, so the console is the log again. No amber here:
+   amber stays reserved for the hold (DESIGN.md). */
+#console.has-brief{display:flex}
+.brief{
+  margin:auto; width:100%; padding:1.5rem 0; display:flex; flex-direction:column;
+  align-items:center; text-align:center; gap:24px;
+}
+.brief .b-eyebrow{font-family:var(--disp); font-weight:600; font-size:12px;
+  letter-spacing:.2em; text-transform:uppercase; color:var(--indigo-soft)}
+.brief .b-head{font-family:var(--disp); font-weight:700; color:var(--ink);
+  letter-spacing:.02em; line-height:1.08; text-transform:uppercase; width:100%}
+.brief .b-head > span{display:block; width:fit-content; margin-inline:auto; white-space:nowrap}
+.brief .b-head > span + span{color:var(--teal)}
+.brief .b-steps{list-style:none; display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+  width:100%; position:relative; counter-reset:none}
+/* One hairline the steps sit on, so the five read as a sequence without an
+   arrow glyph between them. */
+.brief .b-steps::before{content:''; position:absolute; left:10%; right:10%; top:22px;
+  height:1px; background:linear-gradient(90deg,var(--line),var(--indigo) 50%,var(--line))}
+.brief .b-steps li{position:relative; display:flex; flex-direction:column; align-items:center; gap:6px;
+  font-family:var(--disp); text-transform:uppercase}
+.brief .b-steps .n{width:44px; height:44px; border-radius:50%; display:grid; place-items:center;
+  background:var(--charcoal); border:1px solid var(--line); color:var(--indigo-soft);
+  font-size:12px; font-weight:600; letter-spacing:.08em; font-variant-numeric:tabular-nums}
+.brief .b-steps b{font-size:max(12px,.86em); letter-spacing:.12em; color:var(--ink); font-weight:600; white-space:nowrap}
+.brief .b-steps .v{font-size:12px; letter-spacing:.08em; color:var(--muted); white-space:nowrap}
+.brief .b-steps li.you .n{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+.brief .b-steps li.you .n svg{width:20px; height:20px; display:block}
+.brief button.go{
+  font-family:var(--disp); font-weight:700; font-size:max(14px,1em); letter-spacing:.16em;
+  text-transform:uppercase; color:#fff; background:var(--indigo); border:0;
+  border-radius:12px; min-height:56px; padding:0 40px; min-width:min(100%,320px); cursor:pointer;
+  box-shadow:0 14px 36px -16px rgba(124,108,255,.9);
+  transition:background var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.brief button.go:hover{background:var(--indigo-d)}
+.brief button.go:active{transform:translateY(1px) scale(.99)}
+.vh{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+@media (max-width:600px){
+  .brief{gap:20px; padding:.5rem 0}
+  /* Five across still fits a phone once the verbs step out; the roster
+     panel below carries each role in full. */
+  .brief .b-steps .v{display:none}
+  .brief .b-steps .n{width:40px; height:40px}
+  .brief .b-steps::before{top:20px}
+  .brief .b-steps b{font-size:12px; letter-spacing:.08em}
+  .brief button.go{width:100%}
+  /* The two keys get the row to themselves; SEND BACK takes its own full row
+     beneath them instead of squeezing against KEY 2's label. */
+  #gate .gactions{flex-wrap:wrap; justify-content:space-around}
+  #gate button.reject{flex-basis:100%}
+}
 .target .tname{color:var(--cream); font-weight:600}
 /* ---- THE ONE MOTION IDEA ----------------------------------------------
    SHIP holds, and the screen answers: the crew and the target settle back a
@@ -247,7 +317,8 @@ body.gated .why{opacity:.55}
 #gate .gbody{color:var(--muted); font-size:.88em; line-height:1.5; flex:1}
 #gate .gactions{display:flex; gap:.6em; margin-top:.8em}
 #gate button{
-  flex:1; font-family:var(--disp); font-weight:600; font-size:.88em;
+  flex:1; font-family:var(--disp); font-weight:600; font-size:max(12px,.8em);
+  text-transform:uppercase; letter-spacing:.12em; min-height:44px;
   border-radius:.5em; padding:.6em 0; cursor:pointer; border:1px solid var(--line);
   background:transparent; color:var(--faint);
   transition:background var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease),
@@ -261,7 +332,7 @@ body.gated .why{opacity:.55}
 #gate .ignition{align-items:flex-end}
 #gate .keyslot{display:flex; flex-direction:column; align-items:center; gap:.4em; flex:0 0 auto}
 #gate button.key{
-  flex:0 0 auto; width:3.3em; height:3.3em; border-radius:50%; padding:0;
+  flex:0 0 auto; width:max(48px,3.3em); height:max(48px,3.3em); border-radius:50%; padding:0;
   display:grid; place-items:center;
   background:radial-gradient(circle at 35% 28%, var(--surf-hi), var(--charcoal) 72%);
   border:1px solid var(--line); box-shadow:inset 0 2px 7px rgba(0,0,0,.55);
@@ -279,7 +350,7 @@ body.gated .why{opacity:.55}
 #gate.armed button.key:not(:disabled):not(.turned)#approveBtn{border-color:var(--teal);
   box-shadow:inset 0 2px 7px rgba(0,0,0,.55), 0 0 16px -5px rgba(45,212,191,.65)}
 #gate.armed button.key:not(:disabled):not(.turned)#approveBtn svg{color:var(--go)}
-#gate .klabel{font-family:var(--disp); font-size:.56em; font-weight:600;
+#gate .klabel{font-family:var(--disp); font-size:max(12px,.56em); font-weight:600;
   letter-spacing:.14em; text-transform:uppercase; color:var(--faint); white-space:nowrap}
 @keyframes keyBeckon{
   0%,100%{box-shadow:inset 0 2px 7px rgba(0,0,0,.55), 0 0 10px -5px rgba(245,178,61,.5)}
@@ -372,10 +443,26 @@ body.gated #gate.armed{
     transition-duration:.01ms !important}
 }
 .why p{color:var(--muted); font-size:.86em; line-height:1.55}
+/* WHY THIS MATTERS is a disclosure. Open on a tablet or desktop, where it
+   sits beside the console at no cost; closed on a phone, where it was the
+   last third of a stacked page. One tap opens it, nothing is cut. */
+.whyd summary{list-style:none; cursor:pointer; display:flex; align-items:center;
+  justify-content:space-between; min-height:44px; margin-top:-.6em; margin-bottom:-.1em}
+.whyd summary::-webkit-details-marker{display:none}
+.whyd summary h2{margin-bottom:0}
+/* The open and closed mark is drawn, two 2px bars, so no glyph stands in for it. */
+.whyd summary::after{content:''; width:14px; height:14px; margin-right:6px; flex:none;
+  background:linear-gradient(var(--indigo-soft),var(--indigo-soft)) center/14px 2px no-repeat,
+             linear-gradient(var(--indigo-soft),var(--indigo-soft)) center/2px 14px no-repeat}
+.whyd[open] summary::after{background:linear-gradient(var(--indigo-soft),var(--indigo-soft)) center/14px 2px no-repeat}
+@media (min-width:601px){
+  .whyd summary{cursor:default; pointer-events:none; margin-top:0; min-height:0; margin-bottom:.7em}
+  .whyd summary::after{display:none}
+}
 .why b{color:var(--cream)}
 footer{
   padding:.5rem 1.2rem; border-top:1px solid var(--line); background:var(--charcoal);
-  color:var(--faint); font-size:.78em; display:flex; gap:1em;
+  color:var(--stone); font-size:max(12px,.74em); display:flex; flex-wrap:wrap; gap:.25em 1em;
 }
 footer .f-right{margin-left:auto}
 /* NARROW: RELEASE THE ONE SCREEN CLAMP, do not just let it scroll.
@@ -408,6 +495,23 @@ footer .f-right{margin-left:auto}
      free to grow it would otherwise collapse to its content and lose the
      terminal feel the mission log needs while it streams. */
   #console{min-height:9.5em}
+  #gate:not(.armed) .ghead{display:none}
+  /* The roster is telemetry on a phone, so it packs tighter: name and role
+     share a row, and the readout line only takes room once it has a reading
+     (on the desktop cockpit it keeps its height so nothing jumps mid run). */
+  .agent{padding:.45em .6em; margin-bottom:.45em}
+  .agent .abody{display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.75em}
+  .agent .ameta{flex-basis:100%}
+  .agent .ameta:empty{display:none}
+  /* On a phone the console and the gate come first: the visitor sees what this
+     is and the RUN button without scrolling past the crew roster, and the gate
+     sits right under the log it answers. The crew, target and why follow. */
+  .col{display:contents}
+  #stage{order:1}
+  #gate{order:2}
+  .col:first-child .panel:first-child{order:3}
+  .target{order:4}
+  .why{order:5}
 }
 
 /* SENTENCE LINES (BROCK/WRITING.md). One sentence per line. A sentence too long
@@ -425,7 +529,7 @@ footer .f-right{margin-left:auto}
   header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem .75rem;align-items:start;padding:.8rem 1rem}
   header>div:first-child{grid-column:1 / -1;min-width:0}
   header .mark{white-space:nowrap}
-  header .sub{font-size:clamp(10px,2.7vw,12px);line-height:1.5;margin-top:.35rem;text-wrap:balance}
+  header .sub{font-size:12px;letter-spacing:.05em;line-height:1.5;margin-top:0;text-wrap:balance}
   header .sub>span{display:block;white-space:nowrap}
   header .spacer{display:none}
   header .chip{grid-column:1;grid-row:2;align-self:center;justify-self:start}
@@ -451,7 +555,7 @@ footer .f-right{margin-left:auto}
   <meta name="twitter:image" content="https://fleetcommand-2u0.pages.dev/og-4d4f7d8333.png">
   <!-- share:end -->
 <link data-eslabon-assets="css" rel="stylesheet" href="/assets/eslabon-signature/v001-db87eb241765/signature.css"><style>.esig{flex-shrink:0;position:relative;z-index:2}</style></head>
-<body data-crew="Napoleon">
+<body data-crew="Napoleon" class="fresh">
 <canvas id="bg" aria-hidden="true"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
 <header>
@@ -484,8 +588,19 @@ footer .f-right{margin-left:auto}
   <div class="col">
     <section class="panel" id="stage" style="flex:1">
       <h2>Mission Console</h2>
-      <div id="console">
-        <div class="entry"><div class="body sys sentences"><span>Crew standing by. </span><span>Run the mission to watch four agents work a target in sequence: recon, inspection, fix drafting, and a staged deploy that stops at the human gate. </span><span>Every risky action waits for a person. </span><span>That is the product.</span></div></div>
+      <div id="console" class="has-brief" tabindex="-1">
+        <div class="brief" id="brief">
+          <p class="b-eyebrow">Working demo · made up bakery</p>
+          <h3 class="b-head" id="briefHead"><span>Four AI agents draft the fix.</span><span>Nothing ships until you say go.</span></h3>
+          <ol class="b-steps" aria-label="The mission, in order">
+            <li><span class="n">01</span><b>Scout</b><span class="v">Maps the site</span></li>
+            <li><span class="n">02</span><b>Audit</b><span class="v">Ranks defects</span></li>
+            <li><span class="n">03</span><b>Medic</b><span class="v">Drafts the fix</span></li>
+            <li><span class="n">04</span><b>Ship</b><span class="v">Stages it</span></li>
+            <li class="you"><span class="n"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="12" r="7.2" fill="none" stroke="currentColor" stroke-width="3.6"/><path d="M20 19.5 L20 34 M20 26 L26 26 M20 31.5 L24.5 31.5" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg><span class="vh">05</span></span><b>You</b><span class="v">Turn two keys</span></li>
+          </ol>
+          <button class="go" id="briefRun">Run the mission</button>
+        </div>
       </div>
     </section>
   </div>
@@ -512,10 +627,12 @@ footer .f-right{margin-left:auto}
       </div>
     </section>
     <section class="panel why" style="flex:1">
-      <h2>Why This Matters</h2>
+      <details class="whyd" id="whyDetails" open>
+      <summary><h2>Why This Matters</h2></summary>
       <p class="sentences"><span><b>Small teams cannot staff an ops crew.</b> </span><span>On Your Go gives one person four specialists that never sleep: recon, audit, fixes, and deploys.</span></p>
       <p style="margin-top:.6em" class="sentences"><span><b>Autonomy without the gate is a liability.</b> </span><span>Every consequential action stops at a named human. </span><span>The gate is not a limitation of the product. </span><span>The gate is the product.</span></p>
       <p style="margin-top:.6em" class="sentences"><span><b>This engine runs a real fleet.</b></span><span>The same pattern operates a private production ops room managing dozens of live sites today.</span></p>
+      </details>
     </section>
   </div>
 </main>
@@ -820,7 +937,41 @@ function typeInto(el, text){
   });
 }
 
+// THE BRIEFING HEADLINE FITS ITS WIDTH, measured, never guessed. Both rows
+// share one size: the size at which the wider row exactly fills the console's
+// content box, capped so a wide monitor does not shout. Refits on resize and
+// once the real fonts have loaded, because a fallback face measures wider.
+const briefHead = document.getElementById('briefHead');
+function fitBrief(){
+  if(!briefHead || !briefHead.isConnected) return;
+  const box = briefHead.getBoundingClientRect().width;
+  if(!box) return;
+  const TRY = 40;
+  briefHead.style.fontSize = TRY + 'px';
+  let widest = 0;
+  for(const row of briefHead.children) widest = Math.max(widest, row.getBoundingClientRect().width);
+  const size = Math.max(18, Math.min(52, Math.floor(TRY * box / widest * 0.98)));
+  briefHead.style.fontSize = size + 'px';
+}
+fitBrief();
+if(matchMedia('(max-width:600px)').matches) document.getElementById('whyDetails').open = false;
+if(document.fonts) document.fonts.ready.then(fitBrief);
+addEventListener('resize', fitBrief);
+function dismissBrief(){
+  const b = document.getElementById('brief');
+  if(!b) return;
+  b.remove();
+  consoleEl.classList.remove('has-brief');
+  document.body.classList.remove('fresh');
+}
+document.getElementById('briefRun').addEventListener('click', () => {
+  runMission();
+  // The button that was pressed is gone, so focus lands on the log it opened
+  // rather than falling back to the top of the document.
+  consoleEl.focus({preventScroll:true});
+});
 async function runMission(){
+  dismissBrief();
   fieldState('working');
   runBtn.disabled = true;
   approveBtn.disabled = true; rejectBtn.disabled = true;
@@ -897,6 +1048,11 @@ async function runMission(){
   writeSentences(gateBody, 'SHIP has staged the order-route fix and is holding. The release takes both keys: turn one to arm, two to release. This is the moment the whole product exists for.');
   keyArm.disabled = false; rejectBtn.disabled = false;
   runBtn.disabled = false;
+  // On a stacked phone layout the gate can sit below the fold of a long log.
+  // Bring it to the visitor, because the hold is the moment the product is for.
+  if(innerWidth <= 900){
+    gate.scrollIntoView({block:'center', behavior: REDUCED ? 'auto' : 'smooth'});
+  }
 }
 
 keyArm.addEventListener('click', () => {
