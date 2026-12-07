@@ -124,9 +124,16 @@ header{
 .sub{color:var(--muted); font-size:max(12px,.78em); text-transform:uppercase; letter-spacing:.08em; margin-top:.3em}
 .spacer{flex:1}
 .chip{
-  font-size:max(12px,.72em); letter-spacing:.12em; padding:.28em .7em; border-radius:999px;
-  border:1px solid var(--line); color:var(--muted); text-transform:uppercase;
+  display:inline-flex; align-items:center; gap:.55em; height:28px; padding:0 .85em 0 .7em;
+  font-family:var(--disp); font-weight:600; font-size:max(12px,.72em); letter-spacing:.12em;
+  line-height:1; white-space:nowrap; border-radius:999px;
+  border:1px solid var(--line); background:var(--surf); color:var(--muted); text-transform:uppercase;
 }
+/* A status dot says the state before the word does: teal live, stone for an
+   honest replay or sample, indigo soft while standing by. Never amber. */
+.chip::before{content:''; width:6px; height:6px; border-radius:50%; flex:none; background:var(--indigo-soft)}
+.chip.live::before{background:var(--teal)}
+.chip.replay::before,.chip.sample::before{background:var(--stone)}
 .chip.live{border-color:var(--teal); color:var(--teal)}
 /* Deliberately NOT amber. A mode label is housekeeping; amber belongs to the
    gate alone. Replay and sample are honest states, not warnings. */
@@ -151,6 +158,9 @@ main{
   grid-template-columns:1fr 2.1fr 1.15fr; gap:.8rem; padding:.8rem 1.2rem;
 }
 .col{display:flex; flex-direction:column; gap:.8rem; min-height:0}
+/* A long diff row scrolls inside its own block. Without min-width:0 a grid or
+   flex item grows to its widest line and pushes the whole page sideways. */
+.col,.panel,#console{min-width:0}
 /* FROSTED, so the field runs UNDER the whole interface instead of only in the
    margins. Three opaque boxes on a dark ground is a dashboard; one continuous
    surface with something alive behind it is a place. The blur is what keeps it
@@ -232,6 +242,25 @@ header{background:rgba(13,17,25,.72);
 #console .tag .mode.live{color:var(--teal)}
 #console .body{color:var(--cream); white-space:pre-wrap}
 #console .sys{color:var(--stone); font-style:italic}
+/* A DRAFTED CHANGE READS LIKE ONE. Once MEDIC's text has typed in, each diff
+   line is re-set as its own row: file headers quiet, added lines teal, removed
+   lines struck stone. The words do not change, so copying still gives the
+   exact diff. Removed lines are not red: this palette has no red, and amber
+   belongs to the gate. */
+#console .diff{display:block; margin:.6em 0; padding:.6em 0; border:1px solid var(--line);
+  border-radius:8px; background:var(--charcoal); overflow-x:auto;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:max(12px,.86em); line-height:1.6}
+#console .diff span{display:block; padding:0 .9em; white-space:pre; min-width:max-content}
+/* Narrow screens wrap a long code line instead of hiding its end off the
+   edge; the wrapped part hangs under the code, past the +/- column. */
+@media (max-width:900px){
+  #console .diff span{white-space:pre-wrap; overflow-wrap:anywhere; min-width:0;
+    padding-left:calc(.9em + 2ch); text-indent:-2ch}
+}
+#console .diff .dh{color:var(--stone)}
+#console .diff .dk{color:var(--indigo-soft)}
+#console .diff .da{color:var(--teal); background:rgba(45,212,191,.07)}
+#console .diff .dr{color:var(--stone); background:rgba(121,131,154,.08); text-decoration:line-through; text-decoration-color:rgba(121,131,154,.6)}
 .target p{color:var(--muted); font-size:.86em; line-height:1.5}
 /* ---- THE BRIEFING -----------------------------------------------------
    The console used to open as a large empty panel with four italic lines in
@@ -306,7 +335,10 @@ header{background:rgba(13,17,25,.72);
   transform:translateY(-4px) scale(1.012);
 }
 body.gated .col:first-child .panel{opacity:.55; transform:scale(.985)}
-body.gated .why{opacity:.55}
+/* The Why panel steps back by its frame, never by its words: at .55 opacity
+   its muted text fell to about 2.4:1 on the surface, under the 4.5:1 floor. */
+body.gated .why{border-color:transparent}
+body.gated .why h2{color:var(--stone)}
 #gate .ghead{
   font-family:var(--disp); font-weight:700; font-size:1.5em; letter-spacing:-.01em;
   line-height:1.1; color:var(--ink); margin-bottom:.35em;
@@ -461,8 +493,11 @@ body.gated #gate.armed{
 }
 .why b{color:var(--cream)}
 footer{
-  padding:.5rem 1.2rem; border-top:1px solid var(--line); background:var(--charcoal);
-  color:var(--stone); font-size:max(12px,.74em); display:flex; flex-wrap:wrap; gap:.25em 1em;
+  /* A status bar, not a section: the air is one small step, measured under a
+     third of the line it frames (was .5rem on a 16px line, 100 percent). */
+  padding:.2rem 1.2rem; border-top:1px solid var(--line); background:var(--charcoal);
+  color:var(--stone); font-size:max(12px,.74em); line-height:1.6; display:flex; flex-wrap:wrap;
+  align-items:center; gap:.1em 1em;
 }
 footer .f-right{margin-left:auto}
 /* NARROW: RELEASE THE ONE SCREEN CLAMP, do not just let it scroll.
@@ -488,7 +523,9 @@ footer .f-right{margin-left:auto}
    screen, zero scroll, still true at 1440x900, which is the width the rule
    names. Mobile is allowed about a screen and a half and now uses it honestly. */
 @media (max-width:900px){
-  body{height:auto; min-height:100svh; overflow:auto}
+  /* No viewport floor: every stacked width is taller than its screen, so a
+     floor never helped, and on a flex column it would hand the slack to main. */
+  body{height:auto; min-height:0; overflow:auto}
   main{grid-template-columns:1fr; overflow:visible; min-height:auto}
   .col,.panel{min-height:auto}
   /* The console is flex:1 of a formerly fixed height column. With the column
@@ -512,6 +549,10 @@ footer .f-right{margin-left:auto}
   .col:first-child .panel:first-child{order:3}
   .target{order:4}
   .why{order:5}
+  /* Folded, the Why panel is one 44px row: the summary IS the tap target, so
+     the panel's block padding and the summary's pull up margins step aside. */
+  .why:has(.whyd:not([open])){padding-block:0}
+  .why .whyd:not([open]) summary{margin:0}
 }
 
 /* SENTENCE LINES (BROCK/WRITING.md). One sentence per line. A sentence too long
@@ -921,6 +962,34 @@ function addEntry(tagText, modeText, body, sys){
   consoleEl.appendChild(e);
   return b;
 }
+// After a body has typed in, set any diff it carries as real rows. Prose
+// around the diff stays prose. A body with no diff markers is left alone.
+function dressDiff(el, text){
+  const lines = text.split('\n');
+  if(!lines.some(l => /^@@/.test(l) || /^\+\+\+ /.test(l))) return;
+  el.textContent = '';
+  let block = null, prose = [];
+  const flush = () => { if(prose.length){ el.appendChild(document.createTextNode(prose.join('\n') + '\n')); prose = []; } };
+  for(const l of lines){
+    // A block opens only on a real header or hunk line, so a bulleted "- item"
+    // in prose is never mistaken for a removed line.
+    const opens = /^(---|\+\+\+|@@)/.test(l);
+    const isDiff = opens || (block && /^[+-]/.test(l));
+    if(isDiff){
+      if(!block){ flush(); block = document.createElement('code'); block.className = 'diff'; el.appendChild(block); }
+      const r = document.createElement('span');
+      r.className = /^(---|\+\+\+)/.test(l) ? 'dh' : /^@@/.test(l) ? 'dk' : l[0] === '+' ? 'da' : 'dr';
+      r.textContent = l;
+      block.appendChild(r);
+    } else if(block && l === '' ){
+      block = null;
+    } else {
+      block = null; prose.push(l);
+    }
+  }
+  flush();
+}
+
 function typeInto(el, text){
   // Wall-time based so a throttled background tab still finishes the mission.
   return new Promise(resolve => {
@@ -1018,6 +1087,8 @@ async function runMission(){
     }
     const body = addEntry(data.agent, data.mode, '', false);
     await typeInto(body, data.output);
+    dressDiff(body, data.output || '');
+    consoleEl.scrollTop = consoleEl.scrollHeight;
     if(step === 'scout' && Array.isArray(data.marketRows) && data.marketRows.length){
       const mb = addEntry('MARKET RESEARCH', data.market, '', false);
       await typeInto(mb, 'Market search: "' + data.marketQuery + '"\n' + data.marketRows.join('\n'));

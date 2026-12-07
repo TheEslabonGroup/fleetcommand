@@ -108,3 +108,52 @@ hold, and chip styling.
 
 A real phone, enlarged system text, browser zoom, a live (non replay) run, a
 second fresh eyes round. The demo film shows the old opening frame.
+
+## Round 2, the leftovers (same day)
+
+What round 1 left, and what happened to each:
+
+- **Raw diff in the run log: fixed.** Once MEDIC's text has typed in, the
+  diff is set as real rows in a code block: file headers quiet, the hunk mark
+  indigo, added lines teal, removed lines struck through in stone (this palette
+  has no red, and amber belongs to the gate). Prose around it stays prose, a
+  block opens only on a `---`, `+++` or `@@` line so a bulleted list is never
+  read as a removed line, and the text is unchanged, so copying gives the
+  exact diff. Long lines scroll inside the block.
+- **Dimmed Why panel during the hold: fixed.** It stepped back at .55 opacity,
+  which put its text at 2.64:1. It now steps back by its frame and heading
+  only: 5.76:1.
+- **Chip styling: fixed.** One 28px pill, the display face, a status dot
+  (teal live, stone replay or sample, indigo soft standing by; never amber).
+- **winston's older findings: fixed.** The `min-height:100svh` floor below
+  900 is gone (every stacked width is taller than its screen). The footer is a
+  status bar with a third of its line in air, and the folded Why row on a phone
+  is the 44px summary itself. winston scan: clean at every width.
+- **Found and fixed on the way:** a long diff line widened every grid track on
+  a phone (334px sideways). `.col, .panel, #console` carry `min-width:0` now.
+
+Measured after the run, at the gate (replay, `?pace=fast`), against the live
+build measured the same way:
+
+| | live before | after |
+|---|---|---|
+| Sideways at 390, 768, 1440, 200% zoom, 400% zoom | 0 | 0 |
+| Sideways at 390 with 22px text | 74px | 0 |
+| Screens at 390 | 4.05 | 3.40 |
+| Why panel text contrast while held | 2.64:1 | 5.76:1 |
+| Text under 12px, JS errors | 0, 0 | 0, 0 |
+
+Repo tests 8 of 8.
+
+**Fresh eyes, round 2.** The reviewer could tell what this is and what to do
+next, and said the code block reads as a real change. Fixed: on a phone the
+long code lines ran off the edge with no cue, so below 900 they now wrap and
+hang past the +/- column. Kept on purpose: the gate's place under the log on a
+phone (it scrolls into view when SHIP holds, which a full page capture cannot
+show), the folded Why panel on a phone, and the Eslabon signature footer.
+
+**Still not done, and why:** a live (non replay) run needs ANTHROPIC_API_KEY
+set as a Pages secret, a paid key that is Brock's call. The demo film is the
+judged hackathon entry on YouTube, so it keeps the opening frame it was judged
+with. A real phone was not used; 200% and 400% zoom were emulated as 720 and
+360 CSS pixel viewports, and enlarged text as a 22px body.
