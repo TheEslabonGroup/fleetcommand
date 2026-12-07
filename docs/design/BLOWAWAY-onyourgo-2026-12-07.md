@@ -152,8 +152,13 @@ hang past the +/- column. Kept on purpose: the gate's place under the log on a
 phone (it scrolls into view when SHIP holds, which a full page capture cannot
 show), the folded Why panel on a phone, and the Eslabon signature footer.
 
-**Still not done, and why:** a live (non replay) run needs ANTHROPIC_API_KEY
-set as a Pages secret, a paid key that is Brock's call. The demo film is the
+**Live run: verified after deploy (dc6107f1).** Production answers in live
+mode (the console tags read MEDIC live), so the key is already armed and the
+replay only serves local runs. A real model diff (`--- a/order.html`, `+++`,
+`@@`, one removed and one added line) was set as code rows at 390 and 1440,
+0 sideways and 0 errors at every size above.
+
+**Still not done, and why:** the demo film is the
 judged hackathon entry on YouTube, so it keeps the opening frame it was judged
 with. A real phone was not used; 200% and 400% zoom were emulated as 720 and
 360 CSS pixel viewports, and enlarged text as a 22px body.
