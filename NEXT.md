@@ -1,6 +1,10 @@
 # On Your Go: what is still open
 
 ## RESUME HERE
+
+### 1983e263 Brocks-iMac, closed 2026-12-08
+
+- On Your Go blowaway and its leftovers (b1a79b6, 772ee7c) deployed on Brock's "Yes, deploy it" (2026-12-07) through Pages. Verified 2026-12-08: fleetcommand-2u0.pages.dev answers 200. Record: docs/design/BLOWAWAY-onyourgo-2026-12-07.md.
 ### Footer session01a170b0 close, 2026-10-25 13:34 ET
 
 The session’s footer implementation is committed, and the published result is recorded in the private fleet release receipts. This note does not complete unrelated product, account, security or access work listed below. No additional deployment is requested by this documentation update.
