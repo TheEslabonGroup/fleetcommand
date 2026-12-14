@@ -595,8 +595,79 @@ footer .f-right{margin-left:auto}
   <meta name="twitter:description" content="An agentic operations command center. A crew of AI agents does the work; a human approval gate holds the trigger.">
   <meta name="twitter:image" content="https://fleetcommand-2u0.pages.dev/og-4d4f7d8333.png">
   <!-- share:end -->
-<link data-eslabon-assets="css" rel="stylesheet" href="/assets/eslabon-signature/v001-db87eb241765/signature.css"><style>.esig{flex-shrink:0;position:relative;z-index:2}</style></head>
+<link data-eslabon-assets="css" rel="stylesheet" href="/assets/eslabon-signature/v001-db87eb241765/signature.css"><style>.esig{flex-shrink:0;position:relative;z-index:2}</style><style>
+.crew-reveal{position:fixed;inset:0;z-index:9999;display:block;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:#05091c;cursor:pointer;transition:opacity 180ms ease-out}
+.crew-reveal video{display:block;width:100%;height:100%;object-fit:contain}
+.crew-reveal.leaving{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.crew-reveal{display:none}}
+</style>
+</head>
 <body data-crew="Napoleon" class="fresh">
+<script>
+(function crewReveal(){
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const key = 'onyourgo:crew:v1';
+  if (motion.matches || navigator.connection?.saveData || location.hash || location.search || window.top !== window) return;
+  if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+  if (scrollY || (document.activeElement && document.activeElement !== document.body)) return;
+  try { if (sessionStorage.getItem(key)) return; } catch { /* optional */ }
+  if (document.hidden) {
+    document.addEventListener('visibilitychange', crewReveal, {once:true});
+    return;
+  }
+
+  const skip = document.createElement('button');
+  skip.type = 'button';
+  skip.className = 'crew-reveal';
+  skip.setAttribute('aria-label','Skip intro');
+  const video = document.createElement('video');
+  video.muted = true;
+  video.playsInline = true;
+  video.setAttribute('aria-hidden','true');
+  skip.append(video);
+
+  const events = new AbortController();
+  const options = {signal:events.signal};
+  let timer;
+  function finish(fade = false) {
+    if (events.signal.aborted) return;
+    events.abort();
+    clearTimeout(timer);
+    function remove(){
+      skip.remove();
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    }
+    if (!fade) return remove();
+    skip.classList.add('leaving');
+    setTimeout(remove,190);
+  }
+  const dismiss = () => finish();
+  function interact(e) { if (!skip.contains(e.target)) dismiss(); }
+  document.addEventListener('pointerdown',interact,options);
+  document.addEventListener('focusin',interact,options);
+  document.addEventListener('visibilitychange',dismiss,options);
+  for (const name of ['scroll','keydown','pagehide','hashchange']) {
+    window.addEventListener(name,dismiss,options);
+  }
+  motion.addEventListener('change',dismiss,options);
+  skip.addEventListener('click',dismiss,options);
+  video.addEventListener('error',dismiss,options);
+  video.addEventListener('ended',() => finish(true),options);
+  video.addEventListener('playing',() => {
+    if (document.hidden || motion.matches || scrollY) return dismiss();
+    clearTimeout(timer);
+    timer = setTimeout(dismiss,2850);
+    document.body.append(skip);
+    try { sessionStorage.setItem(key,'1'); } catch { /* optional */ }
+  },{once:true,signal:events.signal});
+  // Leave the homepage usable when playback is blocked or starts too late.
+  timer = setTimeout(dismiss,1100);
+  video.src = '/assets/glass-crew.mp4';
+  video.play().catch(dismiss);
+})();
+</script>
 <canvas id="bg" aria-hidden="true"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
 <header>
