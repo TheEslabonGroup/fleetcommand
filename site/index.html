@@ -659,11 +659,12 @@ footer .f-right{margin-left:auto}
     if (document.hidden || motion.matches || scrollY) return dismiss();
     clearTimeout(timer);
     timer = setTimeout(dismiss,5300);
-    document.body.append(skip);
     try { sessionStorage.setItem(key,'1'); } catch { /* optional */ }
   },{once:true,signal:events.signal});
   // Leave the homepage usable when playback is blocked or starts too late.
-  timer = setTimeout(dismiss,1100);
+  timer = setTimeout(dismiss,3000);
+  video.poster = '/assets/glass-crew.jpg';
+  document.body.append(skip);
   video.src = '/assets/glass-crew.mp4';
   video.defaultPlaybackRate = 0.5;
   video.playbackRate = 0.5;
