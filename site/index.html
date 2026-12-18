@@ -663,11 +663,9 @@ footer .f-right{margin-left:auto}
   },{once:true,signal:events.signal});
   // Leave the homepage usable when playback is blocked or starts too late.
   timer = setTimeout(dismiss,3000);
-  video.poster = '/assets/glass-crew.jpg';
+  video.poster = '/assets/glass-crew-smooth.jpg';
   document.body.append(skip);
-  video.src = '/assets/glass-crew.mp4';
-  video.defaultPlaybackRate = 0.5;
-  video.playbackRate = 0.5;
+  video.src = '/assets/glass-crew-smooth.mp4';
   video.play().catch(dismiss);
 })();
 </script>
