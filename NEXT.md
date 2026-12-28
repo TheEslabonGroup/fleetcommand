@@ -2,6 +2,12 @@
 
 ## RESUME HERE
 
+### Model pin to Sonnet 5.6 (2026-12-28, branch wt/fable-1228)
+
+- `functions/run.js` moves the live call from `claude-sonnet-5-5` to `claude-sonnet-5-6`, same $2 / $10 per million tokens. It now sends effort `high`, the level it ran at by default before: Sonnet 5.6 would otherwise have run it at medium. A live call that returns no text is now served as replay with the usual note, where it used to show the recorded text under a live chip.
+- `node --test test/` reads 11 of 11 (8 before), `tools/test-market.mjs` and `tools/test-domains.mjs` pass. No call was made to the new model from this repo; the tests fake the reply.
+- **Not deployed.** The public page runs live, so the next Pages deploy is the moment the model changes. After it, the `/run` curl written further down should still answer `"mode":"live"` with no dash in `"output"`. If it answers `"mode":"replay"` with `live call failed`, thinking is using up the 500 token cap at effort `high`, and the choice is a lower effort or a higher cap (the cap is what "about a cent a call" rests on).
+
 ### 1983e263 Brocks-iMac, closed 2026-12-08
 
 - On Your Go blowaway and its leftovers (b1a79b6, 772ee7c; worktree wt/onyourgo-leftovers merged and recorded finished for Allswept) deployed on Brock's "Yes, deploy it" (2026-12-07) through Pages. Verified 2026-12-08: fleetcommand-2u0.pages.dev answers 200. Record: docs/design/BLOWAWAY-onyourgo-2026-12-07.md.
