@@ -32,15 +32,19 @@ import { domainCheck, formatDomains, domainRows } from './_lib/domains.js';
 //               on this id before the move. One default moved with it: EFFORT.
 const MODEL = 'claude-sonnet-5-6';
 
-// EFFORT, said out loud since 2026-12-28. This call never set one, so it ran
-// at the model's default, and Sonnet 5.5 defaults to high. Sonnet 5.6 defaults
-// to medium, so leaving it out would have lowered it one level with no line of
-// code changing. "high" keeps what ran before the move. It is not a tuned
-// choice: a lower level spends fewer tokens and thinks less. Thinking is always
-// on for this model and is billed and counted inside max_tokens, so the spend
-// guard's arithmetic below still holds, and a step whose thinking leaves no
-// room for an answer is served from the replay and says so.
-const EFFORT = 'high';
+// EFFORT, said out loud since 2026-12-28, and MEASURED the same day. Thinking
+// is always on for this model and is billed and counted inside max_tokens, so
+// effort decides how much of the 500 is left for the answer.
+//
+// Three real runs each of the AUDIT and MEDIC steps at each level, the request
+// unchanged but for this field:
+//   high     cut off at the cap in 6 of 6. Thinking used 257 to 399 tokens.
+//   medium   cut off in 0 of 6. The most one run used was 416 of 500.
+// "high" was only ever the level Sonnet 5.5 ran at when a request named none.
+// Medium is this model's own default. It is still close to the cap, which is
+// why a cut off turn is also read as a failed call below. Raise max_tokens and
+// the spend guard's arithmetic together, never one alone.
+const EFFORT = 'medium';
 
 const AGENTS = {
   scout: {
@@ -232,6 +236,13 @@ export async function onRequestPost({ request, env }) {
       return json({ mode: 'replay', agent: agent.name, step, output: REPLAY[step], note: 'live call failed, replay served', ...intel });
     }
     const data = await res.json();
+    // HOW THE TURN ENDED IS READ BEFORE ITS TEXT. A turn cut off at max_tokens,
+    // or declined, is still a 200, and its text stops mid sentence. That is a
+    // failed call: the recorded run is served and labelled, so half an answer
+    // never sits under a live chip.
+    if (data.stop_reason === 'max_tokens' || data.stop_reason === 'refusal') {
+      return json({ mode: 'replay', agent: agent.name, step, output: REPLAY[step], note: 'live call failed, replay served', ...intel });
+    }
     // Read by block type: thinking is always on for this model, so the reply
     // opens with thinking blocks, which are not the answer.
     const text = houseCopy((data.content || []).filter(b => b.type === 'text').map(b => b.text || '').join(''));

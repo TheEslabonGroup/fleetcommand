@@ -4,9 +4,10 @@
 
 ### Model pin to Sonnet 5.6 (2026-12-28, branch wt/fable-1228)
 
-- `functions/run.js` moves the live call from `claude-sonnet-5-5` to `claude-sonnet-5-6`, same $2 / $10 per million tokens. It now sends effort `high`, the level it ran at by default before: Sonnet 5.6 would otherwise have run it at medium. A live call that returns no text is now served as replay with the usual note, where it used to show the recorded text under a live chip.
-- `node --test test/` reads 11 of 11 (8 before), `tools/test-market.mjs` and `tools/test-domains.mjs` pass. No call was made to the new model from this repo; the tests fake the reply.
-- **Not deployed.** The public page runs live, so the next Pages deploy is the moment the model changes. After it, the `/run` curl written further down should still answer `"mode":"live"` with no dash in `"output"`. If it answers `"mode":"replay"` with `live call failed`, thinking is using up the 500 token cap at effort `high`, and the choice is a lower effort or a higher cap (the cap is what "about a cent a call" rests on).
+- `functions/run.js` moves the live call from `claude-sonnet-5-5` to `claude-sonnet-5-6`, same $2 / $10 per million tokens, at effort `medium`. The first commit of this move kept effort `high`, the level the call ran at by default before. Measured the same day with real calls on the AUDIT and MEDIC steps: at `high` the answer was cut off at the 500 token cap in six runs of six, thinking having used 257 to 399 of the tokens, and at `medium` in none of six. So it is `medium`, which is also this model's own default.
+- A turn that is cut off at `max_tokens`, or declined, is now a failed call: the recorded run is served with the usual note, so half an answer never sits under a live chip. The same holds for a call that returns no text, which used to show the recorded text under a live chip.
+- `node --test test/` reads 12 of 12 (8 before the move), `tools/test-market.mjs` and `tools/test-domains.mjs` pass.
+- **Not deployed.** The public page runs live, so the next Pages deploy is the moment the model changes. Before it, read one live call with the `/run` curl written further down (at 18:04 ET on 2026-12-28 it answered `"mode":"live"`, whole) and write down the deployment to return to. After it, the same curl should still answer `"mode":"live"` with no dash in `"output"`. If it answers `"mode":"replay"` with `live call failed`, the key was refused or the turn ran out of room: `medium` ran as high as 459 of the 500 tokens in the measurement. The choice then is a higher cap, moved together with the spend guard's arithmetic (the cap is what "about a cent a call" rests on).
 
 ### 1983e263 Brocks-iMac, closed 2026-12-08
 

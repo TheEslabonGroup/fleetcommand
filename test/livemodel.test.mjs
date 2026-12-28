@@ -39,9 +39,10 @@ test("the live call names the pinned model, says its effort out loud, and stays 
   const out = await run();
   assert.equal(out.mode, "live");
   assert.equal(sent.model, "claude-sonnet-5-6");
-  // Sonnet 5.5 ran at high when a request left effort out and Sonnet 5.6 runs
-  // at medium, so leaving it out would lower it without a line of code changing.
-  assert.deepEqual(sent.output_config, { effort: "high" });
+  // Effort is said out loud, and it is medium, measured on 2026-12-28: at high
+  // this call was cut off at the 500 token cap in six runs of six, thinking
+  // having used 257 to 399 of them. At medium none of six was cut off.
+  assert.deepEqual(sent.output_config, { effort: "medium" });
   // "At most about one cent a call" is arithmetic on this number. Thinking is
   // billed as output and counted inside it, so the ceiling holds as long as
   // this does.
@@ -58,6 +59,19 @@ test("a reply that opens with thinking blocks is read by block type", async () =
   const out = await run();
   assert.equal(out.mode, "live");
   assert.equal(out.output, "Findings, ranked. Dead order route: high.");
+});
+
+test("an answer cut off at the cap, or declined, is served as the recorded run and says so, even when text came back", async () => {
+  // A turn that runs out of room is still a 200, and what text there is stops
+  // mid sentence. Half an answer must never sit under a live chip.
+  for (const stop_reason of ["max_tokens", "refusal"]) {
+    reply = { stop_reason, content: [THINKING, { type: "text", text: "HALF AN ANSWER THAT STOPS MID SENT" }] };
+    const out = await run();
+    assert.equal(out.mode, "replay", stop_reason);
+    assert.match(out.note, /live call failed/);
+    assert.ok(!out.output.includes("HALF AN ANSWER"), "the cut off text was shown");
+    assert.match(out.output, /^Findings, ranked\./);
+  }
 });
 
 test("a live call that comes back with no answer is served as the recorded run and says so, never as live", async () => {
