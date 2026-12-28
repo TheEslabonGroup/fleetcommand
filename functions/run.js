@@ -22,7 +22,29 @@
 import { marketIntel, formatMarket, marketRows } from './_lib/market.js';
 import { domainCheck, formatDomains, domainRows } from './_lib/domains.js';
 
-const MODEL = 'claude-sonnet-5-5';
+// THE MODEL PIN. An exact id, never an alias, and the newest model in the
+// Sonnet line. Sonnet because this is a four agent demo writing short prose,
+// cheap on purpose; the newest because each newer Sonnet so far has cost the
+// same or less.
+//   2026-08-09  claude-sonnet-5, at the build.
+//   2026-12-01  claude-sonnet-5-5, same $2 in / $10 out per million tokens.
+//   2026-12-28  claude-sonnet-5-6, same price again, and the account answered
+//               on this id before the move. One default moved with it: EFFORT.
+const MODEL = 'claude-sonnet-5-6';
+
+// EFFORT, said out loud since 2026-12-28, and MEASURED the same day. Thinking
+// is always on for this model and is billed and counted inside max_tokens, so
+// effort decides how much of the 500 is left for the answer.
+//
+// Three real runs each of the AUDIT and MEDIC steps at each level, the request
+// unchanged but for this field:
+//   high     cut off at the cap in 6 of 6. Thinking used 257 to 399 tokens.
+//   medium   cut off in 0 of 6. The most one run used was 416 of 500.
+// "high" was only ever the level Sonnet 5.5 ran at when a request named none.
+// Medium is this model's own default. It is still close to the cap, which is
+// why a cut off turn is also read as a failed call below. Raise max_tokens and
+// the spend guard's arithmetic together, never one alone.
+const EFFORT = 'medium';
 
 const AGENTS = {
   scout: {
@@ -103,6 +125,8 @@ function json(body, status = 200) {
 // token max_tokens, at claude-sonnet-5's $2 in / $10 out per million
 // (Anthropic's price table, read 2026-09-23). So a day's live calls are capped
 // here, and past the cap the step is served from the replay and SAYS so.
+// Sonnet 5.5 and Sonnet 5.6 carry the same $2 / $10 (2026-12-28), and thinking
+// is output inside the same 500, so the cent still stands.
 //
 // The count is one global number per UTC day in MARKET_CACHE: a count of
 // calls, nothing about who made them. It FAILS CLOSED, so with no KV bound
@@ -203,6 +227,7 @@ export async function onRequestPost({ request, env }) {
         model: MODEL,
         max_tokens: 500,
         system: agent.system + STYLE,
+        output_config: { effort: EFFORT },
         messages: [{ role: 'user', content: userContent }],
       }),
     });
@@ -211,8 +236,24 @@ export async function onRequestPost({ request, env }) {
       return json({ mode: 'replay', agent: agent.name, step, output: REPLAY[step], note: 'live call failed, replay served', ...intel });
     }
     const data = await res.json();
-    const text = houseCopy((data.content || []).map(b => b.text || '').join(''));
-    return json({ mode: 'live', agent: agent.name, step, output: text || REPLAY[step], ...intel });
+    // HOW THE TURN ENDED IS READ BEFORE ITS TEXT. A turn cut off at max_tokens,
+    // or declined, is still a 200, and its text stops mid sentence. That is a
+    // failed call: the recorded run is served and labelled, so half an answer
+    // never sits under a live chip.
+    if (data.stop_reason === 'max_tokens' || data.stop_reason === 'refusal') {
+      return json({ mode: 'replay', agent: agent.name, step, output: REPLAY[step], note: 'live call failed, replay served', ...intel });
+    }
+    // Read by block type: thinking is always on for this model, so the reply
+    // opens with thinking blocks, which are not the answer.
+    const text = houseCopy((data.content || []).filter(b => b.type === 'text').map(b => b.text || '').join(''));
+    // Nothing pretends to be live when it is not. A call that comes back with
+    // no answer (thinking can use up the whole of max_tokens) is a failed call:
+    // the recorded run is served and labelled, never recorded text under a
+    // live chip.
+    if (!text) {
+      return json({ mode: 'replay', agent: agent.name, step, output: REPLAY[step], note: 'live call failed, replay served', ...intel });
+    }
+    return json({ mode: 'live', agent: agent.name, step, output: text, ...intel });
   } catch {
     return json({ mode: 'replay', agent: agent.name, step, output: REPLAY[step], note: 'live call failed, replay served', ...intel });
   }
